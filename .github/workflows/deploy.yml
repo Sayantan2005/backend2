@@ -1,30 +1,55 @@
-name: deploy To EC2
 
+# Workflow Name
+name: Deploy to EC2
+
+# Trigger the workflow whenever code is pushed to the main branch
 on:
-    push:
-      branches:
-          - main
+  push:
+    branches:
+      - main
 
+# Define jobs to execute
 jobs:
-    deploy:
-       runs_on: ubuntu-latest
-    
+  deploy:
+
+    # GitHub will create a temporary Ubuntu machine to execute this job
+    runs-on: ubuntu-latest
+
     steps:
-    # Step 1: Checkout GitHub Repository
-       - name: checkout code
-         uses: actions/checkout@v3
-    # Step 2: Connect to EC2 and Deploy
-       - name: deploy via ssh
-         uses: appleboy/ssh-action@v1
-         with:
-           host: ${{secrets.SSH_HOST}}
-           username: ubuntu
-           key: ${{secrets.SSH_KEY}}
-           script: |
-              cd ~/backend2
-              git pull
-              sudo docker compose down
-              sudo docker compose up -d --build
-              
-       
-    
+
+      # Step 1: Checkout GitHub Repository
+      # Downloads your repository code into the GitHub Actions runner
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      # Step 2: Connect to EC2 and Deploy
+      # Uses SSH to connect to your EC2 instance and execute commands
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+
+          # EC2 public IP address or public DNS
+          # Stored securely in GitHub Repository Secrets
+          host: ${{ secrets.SSH_HOST }}
+
+          # Default Ubuntu username for EC2
+          username: ubuntu
+
+          # Private SSH key used to authenticate with EC2
+          # Stored securely in GitHub Repository Secrets
+          key: ${{ secrets.SSH_KEY }}
+
+          # Commands executed on the EC2 instance after SSH connection
+          script: |
+
+            # Navigate to the backend project directory
+            cd ~/backend2
+
+            # Pull the latest code from the GitHub main branch
+            git pull origin main
+
+            # Stop and remove currently running Docker Compose containers
+            sudo docker compose down
+
+            # Rebuild Docker images and start containers in detached mode
+            sudo docker compose up -d --build
