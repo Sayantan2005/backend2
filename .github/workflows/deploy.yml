@@ -1,47 +1,30 @@
-
-name: Deploy to EC2
+name: deploy To EC2
 
 on:
-  push:
-    branches:
-      - main
+    push:
+      branches:
+          - main
 
 jobs:
-  deploy:
-    runs-on: ubuntu-latest
-
+    deploy:
+       runs_on: ubuntu-latest
+    
     steps:
-      - name: Deploy via SSH
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ubuntu
-          key: ${{ secrets.SSH_KEY }}
-          debug: true
-
-          script: |
-            set -e
-
-            echo "STEP 1: SSH Connected"
-            
-            echo "STEP 2: Checking project directory"
-            cd ~/backend2
-            pwd
-
-            echo "STEP 3: Pulling latest code"
-            git pull origin main
-
-            echo "STEP 4: Checking Docker"
-            sudo docker --version
-            sudo docker compose version
-
-            echo "STEP 5: Stopping containers"
-            sudo docker compose down
-
-            echo "STEP 6: Building and starting containers"
-            sudo docker compose up -d --build
-
-            echo "STEP 7: Checking running containers"
-            sudo docker compose ps
-
-            echo "DEPLOYMENT SUCCESSFUL"
+    # Step 1: Checkout GitHub Repository
+       - name: checkout code
+         uses: actions/checkout@v3
+    # Step 2: Connect to EC2 and Deploy
+       - name: deploy via ssh
+         uses: appleboy/ssh-action@v1
+         with:
+           host: ${{secrets.SSH_HOST}}
+           username: ubuntu
+           key: ${{secrets.SSH_KEY}}
+           script: |
+              cd ~/backend2
+              git pull
+              sudo docker compose down
+              sudo docker compose up -d --build
+              
+       
+    
