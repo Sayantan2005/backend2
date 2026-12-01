@@ -20,7 +20,7 @@ jobs:
       # Step 1: Checkout GitHub Repository
       # Downloads your repository code into the GitHub Actions runner
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       # Step 2: Connect to EC2 and Deploy
       # Uses SSH to connect to your EC2 instance and execute commands
